@@ -1,0 +1,16 @@
+# ASP.NET Core
+bin/
+obj/
+.vs/
+
+# Visual Studio
+*.user
+*.suo
+
+# Database
+*.mdf
+*.ldf
+
+# OS files
+.DS_Store
+Thumbs.db

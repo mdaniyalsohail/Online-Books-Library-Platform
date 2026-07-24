@@ -1,0 +1,169 @@
+﻿@model IEnumerable<Book_Store.Models.Wishlist>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist - Digital Library</title>
+    <link rel="stylesheet" href="~/css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <span class="logo">📚 Digital Library</span>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/Books" >Browse Books</a></li>
+                <li><a href="/Books/Trending">Trending</a></li>
+                <li><a href="/Wishlists" class="active"">Wishlist</a></li>
+                <li class="exclusive-link" style="display: none;"><a href="/Books/ExclusiveBooks">Exclusive</a></li>
+                <li class="auth-links">
+                    <a href="#" id="loginBtn" class="btn-secondary">Login</a>
+                    <a href="#" id="registerBtn" class="btn-primary">Register</a>
+                </li>
+                <li class="user-info" style="display: none;">
+                    <span id="userName"></span>
+                    <a href="#" id="logoutBtn" class="btn-secondary">Logout</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="container">
+            <h1>❤️ My Wishlist</h1>
+            <p>Your saved books collection</p>
+        </div>
+    </div>
+
+    <!-- Wishlist Section -->
+    <section class="section">
+        <div class="container">
+            <div id="loginRequired" style="display: none; text-align: center; padding: 40px;">
+                <h2>📚 Login to View Your Wishlist</h2>
+                <p style="margin: 20px 0;">Please login to save and view your favorite books</p>
+                <a href="#" id="loginBtnPage" class="btn-primary">Login Now</a>
+            </div>
+
+            <div id="wishlistContainer">
+                <div id="emptyWishlist" style="display: none; text-align: center; padding: 40px;">
+                    <h2>Your wishlist is empty</h2>
+                    <p style="margin: 20px 0;">Start adding books to your wishlist!</p>
+                    <a href="/books" class="btn-primary">Browse Books</a>
+                </div>
+
+                <div class="books-grid" id="wishlistBooks">
+                    <!-- Wishlist books will be loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+            <p class="modal-footer">Don't have an account? <a href="#" id="switchToRegister">Register</a></p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Register</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+                <button type="submit" class="btn-primary">Register</button>
+            </form>
+            <p class="modal-footer">Already have an account? <a href="#" id="switchToLogin">Login</a></p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Digital Library Platform. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="~/js/books.js"></script>
+    <script src="~/js/auth.js"></script>
+    <script src="~/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadWishlist();
+
+            document.getElementById('loginBtnPage').addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('loginBtn').click();
+            });
+        });
+
+        function loadWishlist() {
+            const currentUser = getCurrentUser();
+            const loginRequired = document.getElementById('loginRequired');
+            const wishlistContainer = document.getElementById('wishlistContainer');
+            const emptyWishlist = document.getElementById('emptyWishlist');
+            const wishlistBooks = document.getElementById('wishlistBooks');
+
+            if (!currentUser) {
+                loginRequired.style.display = 'block';
+                wishlistContainer.style.display = 'none';
+                return;
+            }
+
+            loginRequired.style.display = 'none';
+            wishlistContainer.style.display = 'block';
+
+            const wishlist = getWishlist();
+
+            if (wishlist.length === 0) {
+                emptyWishlist.style.display = 'block';
+                wishlistBooks.innerHTML = '';
+            } else {
+                emptyWishlist.style.display = 'none';
+                const wishlistBooksData = books.filter(book => wishlist.includes(book.id));
+                wishlistBooks.innerHTML = wishlistBooksData.map(book => createBookCard(book)).join('');
+            }
+        }
+
+        // Reload wishlist when items are added/removed
+        window.addEventListener('wishlistUpdated', function() {
+            loadWishlist();
+        });
+    </script>
+</body>
+</html>
